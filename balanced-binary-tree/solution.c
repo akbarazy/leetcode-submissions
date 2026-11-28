@@ -21,17 +21,28 @@ struct TreeNode {
 };
 
 int checkHeight(struct TreeNode* root) {
-    if (root == NULL) return 0;
+    if (root == NULL) {
+        return 0;
+    }
 
     int left = checkHeight(root->left);
-    if (left == -1) return -1;
+
+    if (left == -1) {
+        return -1;
+    }
 
     int right = checkHeight(root->right);
-    if (right == -1) return -1;
+    
+    if (right == -1) {
+        return -1;
+    }
 
-    int diff = left - right;
-    if (((diff < 0) ? -diff : diff) > 1) return -1;
-
+    int difference = left > right ? left - right : right - left;
+    
+    if (difference > 1) {
+        return -1;
+    }
+    
     return ((left > right) ? left : right) + 1;
 }
 
