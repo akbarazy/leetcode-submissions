@@ -28,11 +28,10 @@ bool isSameTree(struct TreeNode* root, struct TreeNode* subRoot) {
         return true;
     }
 
-    if (root == NULL || subRoot == NULL) {
-        return false;
-    }
-
-    if (root->val != subRoot->val) {
+    if (
+        (root == NULL || subRoot == NULL) ||
+        root->val != subRoot->val
+    ) {
         return false;
     }
 
