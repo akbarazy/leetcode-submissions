@@ -1,57 +1,81 @@
-/*
-Given an integer array nums and an integer k, return the kth largest element in the array.
-Note that it is the kth largest element in the sorted order, not the kth distinct element.
-Can you solve it without sorting?
-
-Example 1
-Input: 
-    nums = [3,2,1,5,6,4],
-    k = 2
-Output: 5
-
-Example 2
-Input: 
-    nums = [3,2,3,1,2,4,5,5,6],
-    k = 4
-Output: 4
-*/
-
 #include <stdlib.h>
 
-void swap(int* a, int* b) {
+struct MaxHeap {
+    int* queue;
+    int capacity;
+    int size;
+};
+
+void swap(int *a, int *b) {
     int temp = *a;
     *a = *b;
     *b = temp;
 }
 
-int findKthLargest(int* nums, int numsSize, int k) {
-    int target = numsSize - k;
-    int left = 0, right = numsSize - 1;
-
-    while (left <= right) {
-        int pivot = nums[left + rand() % (right - left + 1)];
-        int lt = left;
-        int i = left;
-        int gt = right;
-
-        while (i <= gt) {
-            if (nums[i] < pivot) {
-                swap(&nums[lt++], &nums[i++]);
-            } else if (nums[i] > pivot) {
-                swap(&nums[i], &nums[gt--]);
-            } else {
-                i++;
-            }
-        }
-
-        if (target < lt) {
-            right = lt - 1;
-        } else if (target > gt) {
-            left = gt + 1;
-        } else {
-            return pivot;
-        }
+void enqueue(struct MaxHeap* maxHeap, int value) {
+    if (maxHeap->size == maxHeap->capacity) {
+        return;
     }
-    
-    return -1;
+
+    int current = maxHeap->size;
+    maxHeap->queue[current] = value;
+    maxHeap->size++;
+
+    while (current > 0) {
+        int parent = (current - 1) / 2;
+
+        if (maxHeap->queue[current] > maxHeap->queue[parent]) {
+            swap(&maxHeap->queue[current], &maxHeap->queue[parent]);
+        }
+        
+        current = parent;
+    }
+}
+
+void dequeue(struct MaxHeap* maxHeap) {
+    int lastIndex = maxHeap->size - 1;
+    int current = 0;
+    int left = (current * 2) + 1;
+    int right = (current * 2) + 2;
+    maxHeap->queue[0] = maxHeap->queue[lastIndex];
+    maxHeap->size--;
+    lastIndex--;
+
+    while (
+        (left <= lastIndex || right <= lastIndex) &&
+        (maxHeap->queue[current] < maxHeap->queue[left] || 
+        maxHeap->queue[current] < maxHeap->queue[right])
+    ) {
+        if (maxHeap->queue[left] > maxHeap->queue[right]) {
+            swap(&maxHeap->queue[current], &maxHeap->queue[left]);
+            current = left;
+        } else {
+            swap(&maxHeap->queue[current], &maxHeap->queue[right]);
+            current = right;
+        }
+
+        left = (current * 2) + 1;
+        right = (current * 2) + 2;
+    }
+}
+
+int findKthLargest(int* nums, int numsSize, int k) {
+    struct MaxHeap maxHeap;
+    maxHeap.queue = (int*)malloc(numsSize * sizeof(int));
+    maxHeap.capacity = numsSize;
+    maxHeap.size = 0;
+
+    for (size_t i = 0; i < numsSize; i++) {
+        enqueue(&maxHeap, nums[i]);
+    }
+
+    if (k == 1) {
+        return maxHeap.queue[0];
+    }
+
+    for (size_t i = 0; i < k - 1; i++) {
+        dequeue(&maxHeap);
+    }
+
+    return maxHeap.queue[0];
 }
