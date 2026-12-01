@@ -1,18 +1,4 @@
-/*
-Given a binary tree, determine if it is height-balanced.
-
-Example 1
-Input: root = [3,9,20,null,null,15,7]
-Output: true
-
-Example 2
-Input: root = [1,2,2,3,3,null,null,4,4]
-Output: false
-
-Example 3
-Input: root = []
-Output: true
-*/
+#include <stdbool.h>
 
 struct TreeNode {
     int val;
@@ -20,32 +6,28 @@ struct TreeNode {
     struct TreeNode* right;
 };
 
-int checkHeight(struct TreeNode* root) {
+int depth(struct TreeNode* root, bool *balanced) {
     if (root == NULL) {
         return 0;
     }
 
-    int left = checkHeight(root->left);
-
-    if (left == -1) {
-        return -1;
-    }
-
-    int right = checkHeight(root->right);
-    
-    if (right == -1) {
-        return -1;
-    }
-
+    int left = depth(root->left, balanced);
+    int right = depth(root->right, balanced);
     int difference = left > right ? left - right : right - left;
-    
-    if (difference > 1) {
-        return -1;
+
+    if (*balanced && difference > 1) {
+        *balanced = false;
     }
-    
-    return ((left > right) ? left : right) + 1;
+
+    return (left > right ? left : right) + 1;
 }
 
-int isBalanced(struct TreeNode* root) {
-    return checkHeight(root) != -1;
+bool isBalanced(struct TreeNode* root) {
+    if (root == NULL) {
+        return true;
+    }
+
+    bool balanced = true;
+    depth(root, &balanced);
+    return balanced;
 }
